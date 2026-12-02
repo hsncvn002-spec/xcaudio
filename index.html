@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>xc audio | Mix, Mastering & Vocal Presets — xcaudio.site</title>
+  <meta name="description" content="xc audio (xcaudio.site) — Modern trap, melodic rap ve vokal prodüksiyonu için profesyonel Mix, Mastering ve FL Studio hazır vokal zincirleri." />
+  
+  <!-- Tarayıcı Sekmesi İkonu (Favicon) & Sosyal Medya Önizlemesi -->
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <meta property="og:title" content="xc audio | Mix, Mastering & Vocal Presets" />
+  <meta property="og:description" content="Profesyonel Mix, Mastering ve FL Studio Hazır Vokal Zincirleri — xcaudio.site" />
+  <meta property="og:image" content="logo.jpg" />
+  <meta name="theme-color" content="#030306" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Space Grotesk & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            void: {
+              bg: '#030306',
+              card: 'rgba(11, 9, 18, 0.72)',
+              cardHover: 'rgba(18, 14, 30, 0.85)',
+              border: 'rgba(139, 92, 246, 0.22)',
+              purple: '#8b5cf6',
+              violet: '#a855f7',
+              deep: '#5b21b6'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #030306;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Sabit İnteraktif Yıldızlı Canvas */
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Kart Stili (Arkadaki yıldızlar hafifçe görünür) */
+    .glass-card {
+      background: rgba(10, 8, 17, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: 0 12px 40px -12px rgba(139, 92, 246, 0.22);
+    }
+
+    /* Üst Mor Nebula Parlaması */
+    .purple-nebula {
+      background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.22) 0%, rgba(88, 28, 135, 0.08) 38%, rgba(3, 3, 6, 0) 70%);
+    }
+
+    /* Ses Dalgası Animasyonu */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.22); }
+      50% { transform: scaleY(1); }
+    }
+
+    .eq-bar {
+      transform-origin: bottom;
+      transition: transform 0.15s ease, background-color 0.3s ease;
+    }
+
+    .playing .eq-bar {
+      animation: eqPulse var(--dur, 0.8s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Özel Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #030306;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e1065;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6d28d9;
+    }
+
+    /* SPA Sayfa Geçiş Animasyonu */
+    .spa-view {
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .spa-view.view-hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .spa-view.view-entering {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .spa-view.view-visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-500/40 selection:text-white">
+
+  <!-- İNTERAKTİF YILDIZLI UZAY ARKA PLANI -->
+  <canvas id="starfield-canvas"></canvas>
+
+  <!-- TÜM İÇERİK KATMANI (Canvas üzerinde) -->
+  <div class="relative z-10">
+
+    <!-- EN ÜST KISA SÜRELİ KAMPANYA DUYURU ŞERİDİ -->
+    <div class="relative z-50 border-b border-purple-400/30 bg-gradient-to-r from-[#140a26] via-[#241042] to-[#140a26] px-4 py-2 text-center">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium text-white">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-500/25 border border-purple-400/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-white animate-ping"></span>
+          Kısa Süreli Kampanya
+        </span>
+        <span class="text-zinc-200">Tüm Mix, Mastering ve Vocal Preset paketlerinde <strong class="text-purple-300 font-bold">%33'e varan indirim</strong> başladı!</span>
+        <button onclick="navigateToView('packages', null, event)"
+                class="inline-flex items-center gap-1 font-bold text-white underline decoration-purple-400 underline-offset-4 hover:text-purple-300 transition">
+          <span>Fırsatı Yakala</span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ÜST NAVİGASYON (TAM SİMETRİK 3 SÜTUNLU STICKY NAVBAR) -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#030306]/80 backdrop-blur-xl">
+      <div class="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3.5 sm:px-6">
+        <!-- Sol Sütun: Marka / Logo -->
+        <div class="flex items-center justify-start">
+          <a href="#anasayfa" onclick="navigateToView('home', null, event)" class="flex items-center gap-3 group">
+            <div class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-purple-400/50 bg-[#0b0914] shadow-lg shadow-purple-500/30 group-hover:scale-105 transition">
+              <img src="logo.jpg" alt="xc audio logo"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                   class="h-full w-full object-cover" />
+              <div style="display:none;" class="h-full w-full items-center justify-center bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-800 text-white font-display font-bold text-lg">
+                xc
+              </div>
+              <span class="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
+            </div>
+            <div class="text-left">
+              <div class="flex items-center gap-2">
+                <span class="font-display text-lg sm:text-xl font-bold tracking-tight text-white">xc audio</span>
+                <span class="hidden lg:inline-block rounded bg-purple-500/15 border border-purple-400/30 px-1.5 py-0.5 text-[10px] font-medium text-purple-300">xcaudio.site</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-purple-400"></span>
+                </span>
+                <span>Sipariş Alımı Açık</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Orta Sütun: Tam Ortalanmış Navigasyon Linkleri -->
+        <nav class="col-span-2 md:col-span-1 order-3 md:order-2 flex items-center justify-center gap-1.5 sm:gap-2.5 border-t md:border-t-0 border-white/10 pt-2.5 md:pt-0 text-xs sm:text-sm font-medium">
+          <button id="nav-btn-home" onclick="navigateToView('home', null, event)"
+                  class="nav-tab relative rounded-xl px-3 sm:px-3.5 py-1.5 text-white bg-purple-500/15 border border-purple-400/35 shadow-[0_0_15px_rgba(168,85,247,0.18)] transition">
+            Ana Sayfa
+          </button>
+          <a href="#demo" onclick="navigateToView('home', 'demo', event)"
+             class="rounded-xl px-3 sm:px-3.5 py-1.5 text-zinc-300 border border-transparent hover:text-white hover:bg-white/5 transition">
+            Before / After
+          </a>
+          <a href="#spotify" onclick="navigateToView('home', 'spotify', event)"
+             class="rounded-xl px-3 sm:px-3.5 py-1.5 text-zinc-300 border border-transparent hover:text-white hover:bg-white/5 transition flex items-center gap-1.5">
+            <i class="fa-brands fa-spotify text-purple-400"></i>
+            <span>Spotify</span>
+          </a>
+          <button id="nav-btn-packages" onclick="navigateToView('packages', null, event)"
+                  class="nav-tab relative rounded-xl px-3 sm:px-3.5 py-1.5 text-zinc-300 border border-transparent hover:text-white hover:bg-white/5 transition flex items-center justify-center gap-1.5">
+            <span>Paketler</span>
+            <span class="h-1.5 w-1.5 rounded-full bg-purple-400"></span>
+          </button>
+        </nav>
+
+        <!-- Sağ Sütun: Instagram CTA Butonu -->
+        <div class="order-2 md:order-3 flex items-center justify-end">
+          <a href="https://www.instagram.com/xc.hasn/" target="_blank" rel="noopener noreferrer" data-ig-link
+             class="inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/35 bg-purple-950/30 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white hover:border-purple-400 hover:bg-purple-900/40 transition shadow-sm shadow-purple-500/10">
+            <i class="fa-brands fa-instagram text-base text-purple-400"></i>
+            <span data-ig-handle>@xc.hasn</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SAYFA 1: ANA SAYFA (HERO + BEFORE/AFTER + SÜREÇ)          -->
+    <!-- ========================================================= -->
+    <main id="view-home" class="spa-view view-visible">
+
+      <!-- HERO BÖLÜMÜ (TAM ORTALANMIŞ) -->
+      <section class="relative purple-nebula pt-16 pb-16 sm:pt-24 sm:pb-20 px-4 sm:px-6 text-center">
+        <div class="mx-auto max-w-4xl flex flex-col items-center">
+          <!-- Üst Rozet -->
+          <div class="mb-6 inline-flex items-center justify-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/10 px-4 py-1.5 text-xs font-medium text-purple-200 backdrop-blur-md">
+            <i class="fa-solid fa-sparkles text-purple-400"></i>
+            <span>xcaudio.site • Profesyonel Mix & Mastering</span>
+          </div>
+
+          <!-- Ana Başlık -->
+          <h1 class="font-display text-4xl font-bold tracking-tight text-white sm:text-6xl lg:text-[64px] leading-[1.08] text-center">
+            Müziğine <span class="bg-gradient-to-r from-white via-purple-300 to-purple-500 bg-clip-text text-transparent">Endüstri Standardında</span> Dokunuş.
+          </h1>
+
+          <!-- Alt Açıklama -->
+          <p class="mx-auto mt-6 max-w-2xl text-center text-base text-zinc-300 sm:text-lg leading-relaxed">
+            Ev kaydı hissiyatından kurtul. Spotify ve Apple Music standartlarında net, vurucu ve uzamsal derinliğe sahip <strong class="text-white font-semibold">Mix & Mastering</strong> hizmetleri ile kendi stüdyon için hazır <strong class="text-purple-300 font-semibold">Vocal Chain Presetleri</strong>.
+          </p>
+
+          <!-- Simetrik Aksiyon Butonları -->
+          <div class="mt-9 grid w-full max-w-lg grid-cols-1 sm:grid-cols-2 gap-3.5 mx-auto">
+            <button onclick="navigateToView('packages', null, event)"
+                    class="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-violet-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-600/35 hover:from-purple-500 hover:to-violet-400 transition">
+              <span>Paketleri İncele</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+            <a href="#demo"
+               class="w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/20 bg-white/5 backdrop-blur-md px-6 py-3.5 text-sm font-semibold text-white hover:border-purple-400/60 hover:bg-purple-500/10 transition">
+              <i class="fa-solid fa-headphones text-purple-400"></i>
+              <span>Before / After Dinle</span>
+            </a>
+          </div>
+
+          <!-- Güven & Teknik Göstergeler (3 Eşit Sütun) -->
+          <div class="mt-14 w-full max-w-2xl mx-auto grid grid-cols-3 border border-white/10 bg-black/40 backdrop-blur-md rounded-2xl py-6 text-center">
+            <div class="flex flex-col items-center justify-center px-2">
+              <div class="font-display text-xl sm:text-2xl font-bold text-white">24-48s</div>
+              <div class="text-xs text-purple-300/80 mt-0.5">Hızlı Teslimat</div>
+            </div>
+            <div class="flex flex-col items-center justify-center border-x border-white/10 px-2">
+              <div class="font-display text-xl sm:text-2xl font-bold text-white">-8 LUFS</div>
+              <div class="text-xs text-purple-300/80 mt-0.5">Platform Uyumlu Ses</div>
+            </div>
+            <div class="flex flex-col items-center justify-center px-2">
+              <div class="font-display text-xl sm:text-2xl font-bold text-white">%100</div>
+              <div class="text-xs text-purple-300/80 mt-0.5">Shopier Güvencesi</div>
+            </div>
+          </div>
+
+          <!-- KISA SÜRELİ İNDİRİM KAMPANYASI VİTRİN KARTI (CANLI GERİ SAYIMLI) -->
+          <div class="mt-10 w-full max-w-3xl mx-auto rounded-2xl border border-purple-400/45 bg-gradient-to-r from-purple-950/55 via-[#120b24]/90 to-purple-950/55 p-6 sm:p-7 backdrop-blur-xl shadow-[0_0_45px_rgba(139,92,246,0.22)] relative overflow-hidden">
+            <div class="flex flex-col items-center text-center">
+              <div class="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-white">
+                <i class="fa-solid fa-fire text-purple-400"></i>
+                <span>Kısa Süreli İndirim Kampanyası</span>
+              </div>
+
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-3">
+                Stüdyo Paketlerinde <span class="text-purple-300">Sınırlı Kontenjan</span> İndirimi Aktif!
+              </h3>
+              <p class="mt-1.5 max-w-xl text-xs sm:text-sm text-zinc-300">
+                Kampanya süresi dolmadan <strong class="text-white">Mix & Mastering</strong> ve <strong class="text-white">Vocal Chain Preset</strong> paketlerini indirimli fiyatlarla kilitle.
+              </p>
+
+              <!-- Canlı Geri Sayım Sayaç Kutuları -->
+              <div class="mt-5 grid grid-cols-3 gap-3 w-full max-w-xs mx-auto">
+                <div class="rounded-xl border border-purple-400/30 bg-black/70 py-2.5 px-2 text-center">
+                  <div id="promo-hours" class="font-display text-xl sm:text-2xl font-bold text-white">05</div>
+                  <div class="text-[10px] uppercase tracking-wider text-purple-300 mt-0.5">Saat</div>
+                </div>
+                <div class="rounded-xl border border-purple-400/30 bg-black/70 py-2.5 px-2 text-center">
+                  <div id="promo-mins" class="font-display text-xl sm:text-2xl font-bold text-white">42</div>
+                  <div class="text-[10px] uppercase tracking-wider text-purple-300 mt-0.5">Dakika</div>
+                </div>
+                <div class="rounded-xl border border-purple-400/30 bg-black/70 py-2.5 px-2 text-center">
+                  <div id="promo-secs" class="font-display text-xl sm:text-2xl font-bold text-purple-400">19</div>
+                  <div class="text-[10px] uppercase tracking-wider text-purple-300 mt-0.5">Saniye</div>
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <button onclick="navigateToView('packages', null, event)"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-xs sm:text-sm font-bold text-black shadow-lg shadow-purple-500/30 hover:bg-purple-200 transition">
+                  <i class="fa-solid fa-tag text-purple-700"></i>
+                  <span>İndirimli Paketleri Gör</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEFORE / AFTER İNTERAKTİF SES KARŞILAŞTIRMA OYNATICISI (SİMETRİK & ORTALANMIŞ) -->
+      <section id="demo" class="py-16 px-4 sm:px-6">
+        <div class="mx-auto max-w-4xl">
+          <div class="mb-8 text-center">
+            <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">Canlı Stüdyo Testi</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5">Before / After Karşılaştırması</h2>
+            <p class="mt-2 mx-auto max-w-xl text-sm text-zinc-400">Oynat tuşuna bas ve <span class="text-white">Ham Kayıt</span> ile <span class="text-purple-400 font-medium">xc audio Mix & Master</span> arasındaki farkı canlı test et.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl text-center">
+            <!-- Tek ve Sade DRY / WET Anahtarı -->
+            <div class="flex flex-col items-center gap-4 pb-6 border-b border-white/10">
+              <div class="grid grid-cols-2 w-full max-w-xs rounded-xl bg-black/80 p-1 border border-white/15 mx-auto">
+                <button id="btn-dry" class="rounded-lg px-4 py-2 text-xs font-semibold text-zinc-400 text-center transition">
+                  DRY
+                </button>
+                <button id="btn-wet" class="rounded-lg bg-gradient-to-r from-purple-600 to-violet-500 px-4 py-2 text-xs font-bold text-white text-center shadow transition">
+                  WET
+                </button>
+              </div>
+              <span id="mode-badge" class="rounded-full bg-purple-500/20 border border-purple-400/30 px-3 py-0.5 text-[11px] font-semibold text-purple-300">
+                WET AKTİF
+              </span>
+            </div>
+
+            <!-- Ortalanmış Oynatıcı Kontrolleri & Tıklanabilir Dalga Formu -->
+            <div class="mt-6 flex flex-col items-center gap-4">
+              <!-- Ses Dosyası Hazırlanıyor Bildirim Rozeti (Müşteri Görünümü) -->
+              <div id="audio-status-banner" class="hidden w-full max-w-xl rounded-xl border border-purple-400/35 bg-purple-950/40 px-4 py-2.5 text-xs text-purple-200 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wave-square text-purple-400"></i>
+                <span id="audio-status-text">Stüdyo demo ses dosyaları yükleniyor...</span>
+              </div>
+
+              <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button id="play-toggle" aria-label="Oynat veya Duraklat"
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-black hover:bg-purple-300 transition shadow-lg shadow-purple-500/25">
+                  <i id="play-icon" class="fa-solid fa-play text-lg ml-0.5"></i>
+                </button>
+
+                <!-- Tıklanabilir (Seekable) Dinamik Ses Dalgası & İlerleme Çubuğu -->
+                <div class="w-full flex flex-col gap-1.5">
+                  <div id="waveform" title="İstediğin saniyeye atlamak için tıkla"
+                       class="relative w-full flex h-16 items-end gap-[3px] rounded-xl bg-black/80 p-3 border border-white/10 hover:border-purple-400/40 cursor-pointer overflow-hidden select-none">
+                    <!-- İlerleme Vurgusu -->
+                    <div id="waveform-progress" class="pointer-events-none absolute inset-y-0 left-0 w-0 bg-purple-500/15 border-r border-purple-400/60 transition-[width] duration-75"></div>
+                    <!-- JS ile 48 adet bar oluşturulacak -->
+                  </div>
+                  <div class="flex items-center justify-between px-1 text-[11px] font-mono text-zinc-400">
+                    <span id="audio-current-time">0:00</span>
+                    <span class="text-[10px] text-zinc-500">Saniye atlamak için dalga formuna tıkla</span>
+                    <span id="audio-duration">0:00</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Senkronize Çift Kanallı Gizli HTML5 Audio Elementleri -->
+              <audio id="audio-dry" preload="auto" loop crossorigin="anonymous"></audio>
+              <audio id="audio-wet" preload="auto" loop crossorigin="anonymous"></audio>
+            </div>
+
+            <!-- İşlem Özeti Etiketleri (Ortalanmış) -->
+            <div id="fx-chain-info" class="mt-6 flex flex-col items-center gap-3 pt-5 border-t border-white/10 text-xs text-zinc-300">
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <span class="rounded-lg bg-white/5 px-3 py-1.5 border border-white/10"><i class="fa-solid fa-check text-purple-400 mr-1.5"></i>Sub-Bass Kontrolü</span>
+                <span class="rounded-lg bg-white/5 px-3 py-1.5 border border-white/10"><i class="fa-solid fa-check text-purple-400 mr-1.5"></i>Paralel Vokal Sıkıştırma</span>
+                <span class="rounded-lg bg-white/5 px-3 py-1.5 border border-white/10"><i class="fa-solid fa-check text-purple-400 mr-1.5"></i>Stereo Genişletme & Air EQ</span>
+              </div>
+              <span class="text-[11px] text-zinc-500 italic">*Gerçek zamanlı çift kanallı MP3/WAV senkronizasyon motoru</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPOTIFY DİSKOGRAFİ & REFERANSLAR BÖLÜMÜ (TAM ORTALANMIŞ) -->
+      <section id="spotify" class="py-16 px-4 sm:px-6 border-t border-white/10">
+        <div class="mx-auto max-w-4xl flex flex-col items-center text-center">
+          <div class="inline-flex items-center justify-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/10 px-4 py-1 text-xs font-semibold text-purple-300 mb-3">
+            <i class="fa-brands fa-spotify text-sm text-purple-400"></i>
+            <span>Spotify Vitrin</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Diskografi & Referanslar</h2>
+          <p class="mt-2 mx-auto max-w-xl text-sm text-zinc-400">
+            Spotify üzerinde yayınlanan prodüksiyon, mix & mastering çalışmalarını doğrudan buradan dinleyebilirsin.
+          </p>
+
+          <!-- Spotify Koyu Tema Gömülü Oynatıcı Kartı -->
+          <div class="mt-8 w-full glass-card rounded-2xl p-4 sm:p-6 shadow-2xl border-purple-500/30">
+            <div id="spotify-embed-wrapper" class="relative w-full overflow-hidden rounded-xl bg-black/90 border border-white/10">
+              <iframe id="spotify-iframe"
+                      style="border-radius:12px"
+                      src="https://open.spotify.com/embed/artist/4O1FjXXSgs3fEzq6H3l9zT?utm_source=generator&theme=0"
+                      width="100%"
+                      height="380"
+                      frameBorder="0"
+                      allowfullscreen=""
+                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                      loading="lazy"
+                      class="w-full block"></iframe>
+
+              <!-- Geçersiz link girilirse fallback olarak görünecek kart -->
+              <div id="spotify-placeholder" class="hidden flex-col items-center justify-center py-12 px-6 text-center">
+                <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600/30 to-violet-900/40 border border-purple-400/40 text-purple-300 shadow-lg shadow-purple-500/20 mb-4">
+                  <i class="fa-brands fa-spotify text-3xl"></i>
+                </div>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-white">Spotify Profilini Güncelle</h3>
+                <p class="mt-2 max-w-md text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                  Sanatçı profilini veya şarkı linkini aşağıdan güncelleyebilirsin.
+                </p>
+              </div>
+            </div>
+
+            <!-- Alt Profil Yönlendirme Butonu -->
+            <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a id="spotify-profile-btn" href="https://open.spotify.com/intl-tr/artist/4O1FjXXSgs3fEzq6H3l9zT?si=oLZX63K4QnW27Nvl0TeDWg" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/40 bg-purple-500/15 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-purple-500/30 hover:border-purple-400 transition">
+                <i class="fa-brands fa-spotify text-base text-purple-400"></i>
+                <span>Spotify'da Takip Et / Aç</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-purple-300"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SİPARİŞ & ÇALIŞMA SÜRECİ (TAM ORTALANMIŞ 3 EŞİT KART) -->
+      <section id="surec" class="py-16 px-4 sm:px-6 border-t border-white/10 bg-black/35 backdrop-blur-sm">
+        <div class="mx-auto max-w-5xl">
+          <div class="text-center mb-12">
+            <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">İş Akışı</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-2">Nasıl Çalışır?</h2>
+            <p class="mt-2 text-sm text-zinc-400">Parçanı stüdyo kalitesine taşımak sadece 3 adım</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <div class="glass-card rounded-2xl p-7 flex flex-col items-center text-center">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/20 font-display font-bold text-white border border-purple-400/40 shadow-md shadow-purple-500/15">
+                1
+              </div>
+              <h3 class="font-display text-lg font-bold text-white mt-4">Kanal Dosyalarını Gönder</h3>
+              <p class="mt-2.5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Paketini seçtikten sonra beat ve kuru (efektsiz) vokal kayıtlarını WAV formatında ZIP yaparak Google Drive veya WeTransfer ile bize ilet.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-7 flex flex-col items-center text-center">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/20 font-display font-bold text-white border border-purple-400/40 shadow-md shadow-purple-500/15">
+                2
+              </div>
+              <h3 class="font-display text-lg font-bold text-white mt-4">Mix & Mastering Süreci</h3>
+              <p class="mt-2.5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Referans şarkına ve tarzına uygun olarak vokal temizliği, pitch/autotune, dinamik EQ ve dijital platform standartlarında mastering uygulanır.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-7 flex flex-col items-center text-center">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/20 font-display font-bold text-white border border-purple-400/40 shadow-md shadow-purple-500/15">
+                3
+              </div>
+              <h3 class="font-display text-lg font-bold text-white mt-4">Revizyon & Final Teslim</h3>
+              <p class="mt-2.5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Ön dinleme dosyasını dinle, varsa revizyon taleplerini belirt. Onayının ardından 24-Bit WAV ve 320kbps MP3 master dosyaların teslim edilir.
+              </p>
+            </div>
+          </div>
+
+          <!-- Paketler Sayfasına Yönlendiren Simetrik Alt Çağrı Kartı -->
+          <div class="mt-12 glass-card rounded-2xl p-8 sm:p-10 flex flex-col items-center text-center border-purple-500/35 bg-gradient-to-r from-purple-950/35 via-[#0d0a16]/80 to-purple-950/35">
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">Parçanı Yayına Hazırlamaya Hazır Mısın?</h3>
+            <p class="mx-auto mt-3 max-w-xl text-sm text-zinc-300 leading-relaxed">
+              Mix, Full Mix & Mastering ve FL Studio Vocal Chain Preset paketlerimizi inceleyip Shopier güvencesiyle hemen sipariş verebilirsin.
+            </p>
+            <div class="mt-7 flex justify-center">
+              <button onclick="navigateToView('packages', null, event)"
+                      class="inline-flex items-center justify-center gap-2.5 rounded-xl bg-white px-8 py-3.5 text-sm font-bold text-black shadow-lg shadow-purple-500/25 hover:bg-purple-200 transition">
+                <span>Paketleri ve Fiyatları Gör</span>
+                <i class="fa-solid fa-arrow-right text-purple-700"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SAYFA 2: ÖZEL PAKETLER & MAĞAZA SAYFASI (#paketler)       -->
+    <!-- ========================================================= -->
+    <section id="view-packages" class="spa-view view-hidden purple-nebula pt-12 pb-20 px-4 sm:px-6">
+      <div class="mx-auto max-w-6xl">
+        
+        <!-- Tam Ortalanmış Üst Geri Dönüş, Başlık ve Filtreler -->
+        <div class="mb-12 flex flex-col items-center text-center">
+          <button onclick="navigateToView('home', null, event)"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-200 hover:border-purple-400/50 hover:text-white hover:bg-purple-500/10 transition mb-6">
+            <i class="fa-solid fa-arrow-left text-purple-400"></i>
+            <span>Ana Sayfaya Dön</span>
+          </button>
+
+          <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">xc audio Mağaza</span>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold text-white mt-2">Mix, Mastering & Ses Paketleri</h1>
+          <p class="mt-3 mx-auto max-w-2xl text-sm sm:text-base text-zinc-300 leading-relaxed">
+            İhtiyacına uygun hizmeti veya hazır vokal zincirini seç. Tüm ödemeler <strong class="text-white">Shopier</strong> altyapısı üzerinden 256-bit SSL güvencesiyle alınır.
+          </p>
+
+          <!-- Ortalanmış Kategori Filtre Hapları -->
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-2.5" id="package-filters">
+            <button data-filter="all" onclick="filterPackages('all')"
+                    class="pkg-filter-btn active rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-600/30 transition">
+              Tümü (3)
+            </button>
+            <button data-filter="service" onclick="filterPackages('service')"
+                    class="pkg-filter-btn rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-semibold text-zinc-300 hover:text-white hover:border-purple-400/40 transition">
+              Hizmet Paketleri
+            </button>
+            <button data-filter="digital" onclick="filterPackages('digital')"
+                    class="pkg-filter-btn rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-semibold text-zinc-300 hover:text-white hover:border-purple-400/40 transition">
+              Dijital Ürünler
+            </button>
+          </div>
+        </div>
+
+        <!-- Tam Simetrik ve Ortalanmış 3'lü Paket Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch justify-center" id="packages-grid">
+          
+          <!-- PAKET 1: SADECE MIX (500 TL) -->
+          <div data-category="service" class="package-card glass-card flex flex-col justify-between items-center text-center rounded-2xl p-7 sm:p-8">
+            <div class="w-full flex flex-col items-center">
+              <div class="flex items-center justify-center gap-2">
+                <span class="rounded-lg bg-white/10 px-3 py-1 text-xs font-medium text-white">Hizmet Paketi</span>
+                <span class="rounded-lg bg-purple-500/20 border border-purple-400/35 px-2.5 py-1 text-xs font-bold text-purple-200">%33 İNDİRİM</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-white mt-5">Sadece Mix</h3>
+              <p class="text-xs text-zinc-400 mt-2 max-w-xs leading-relaxed">
+                Kendi mastering'ini yapacak veya beat'i zaten master'lı olan sanatçılar için temiz ve dengeli vokal miksajı.
+              </p>
+
+              <div class="mt-6 flex flex-col items-center">
+                <span class="text-xs text-zinc-500 line-through">750 ₺</span>
+                <div class="flex items-baseline justify-center gap-1">
+                  <span class="font-display text-4xl font-bold text-white">500</span>
+                  <span class="text-lg font-semibold text-purple-300">₺</span>
+                  <span class="text-xs text-zinc-400 ml-1">/ parça</span>
+                </div>
+              </div>
+
+              <ul class="mt-6 w-full space-y-3 text-xs sm:text-sm text-zinc-200 border-t border-white/10 pt-6 flex flex-col items-center">
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Vokal temizleme, EQ & paralel kompresyon</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Autotune / pitch düzeltme & beat dengesi</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Derinlik katan Reverb & Delay otomasyonları</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>2 Adet Revizyon Hakkı • 48 Saat Teslim</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>24-Bit WAV + 320kbps MP3 Teslim</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-8 w-full">
+              <button onclick="handleShopierPurchase('mix')"
+                      class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white hover:bg-purple-600/25 hover:border-purple-400 transition">
+                <i class="fa-solid fa-bag-shopping text-purple-400"></i>
+                <span>Shopier ile Satın Al (500 ₺)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PAKET 2: MIX & MASTERING (1000 TL - ÖNE ÇIKAN) -->
+          <div data-category="service" class="package-card relative flex flex-col justify-between items-center text-center rounded-2xl border-2 border-purple-500 bg-gradient-to-b from-purple-950/50 via-[#0d0a16]/90 to-[#08060e]/95 backdrop-blur-xl p-7 sm:p-8 shadow-2xl shadow-purple-600/25">
+            <!-- Popüler Rozeti -->
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+              <span class="rounded-full bg-gradient-to-r from-purple-500 to-violet-400 px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-lg shadow-purple-500/40 whitespace-nowrap">
+                EN ÇOK TERCİH EDİLEN
+              </span>
+            </div>
+
+            <div class="w-full flex flex-col items-center">
+              <div class="flex items-center justify-center gap-2">
+                <span class="rounded-lg bg-purple-500/20 border border-purple-400/40 px-3 py-1 text-xs font-semibold text-purple-200">24-48 Saat Teslim</span>
+                <span class="rounded-lg bg-white/15 px-2.5 py-1 text-xs text-white font-bold">%33 İNDİRİM</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-white mt-5">Mix & Mastering</h3>
+              <p class="text-xs text-zinc-300 mt-2 max-w-xs leading-relaxed">
+                Parçanı doğrudan Spotify, Apple Music ve YouTube'da yayınlamaya hazır hale getiren anahtar teslim stüdyo paketi.
+              </p>
+
+              <div class="mt-6 flex flex-col items-center">
+                <span class="text-xs text-zinc-400 line-through">1.500 ₺</span>
+                <div class="flex items-baseline justify-center gap-1">
+                  <span class="font-display text-4xl font-bold text-white">1.000</span>
+                  <span class="text-lg font-semibold text-purple-300">₺</span>
+                  <span class="text-xs text-zinc-400 ml-1">/ parça</span>
+                </div>
+              </div>
+
+              <ul class="mt-6 w-full space-y-3 text-xs sm:text-sm text-white border-t border-white/15 pt-6 flex flex-col items-center">
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Full vokal & beat mix (tüm kanal işlemleri)</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Analog karakterli mastering & doygunluk</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Spotify / Apple Music (-8/-9 LUFS) standardı</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span><strong>3 Revizyon Hakkı</strong> • Öncelikli Teslim</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>24-Bit Master WAV + Enstrümantal & Acapella</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-8 w-full">
+              <button onclick="handleShopierPurchase('mixmaster')"
+                      class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-black shadow-lg shadow-purple-500/30 hover:bg-purple-200 transition">
+                <i class="fa-solid fa-bolt text-purple-700"></i>
+                <span>Shopier ile Satın Al (1.000 ₺)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PAKET 3: VOCAL CHAIN HAZIR PRESET (350 TL) -->
+          <div data-category="digital" class="package-card glass-card flex flex-col justify-between items-center text-center rounded-2xl p-7 sm:p-8">
+            <div class="w-full flex flex-col items-center">
+              <div class="flex items-center justify-center gap-2">
+                <span class="rounded-lg bg-purple-500/20 border border-purple-400/30 px-3 py-1 text-xs font-medium text-purple-200">Dijital Ürün</span>
+                <span class="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-bold text-purple-200">%36 İNDİRİM</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-white mt-5">Vocal Chain Hazır Preset</h3>
+              <p class="text-xs text-zinc-400 mt-2 max-w-xs leading-relaxed">
+                Kendi kayıtlarını alırken saniyeler içinde profesyonel stüdyo tonunu yakalaman için hazırladığım özel FL Studio zinciri.
+              </p>
+
+              <div class="mt-6 flex flex-col items-center">
+                <span class="text-xs text-zinc-500 line-through">550 ₺</span>
+                <div class="flex items-baseline justify-center gap-1">
+                  <span class="font-display text-4xl font-bold text-white">350</span>
+                  <span class="text-lg font-semibold text-purple-300">₺</span>
+                  <span class="text-xs text-zinc-400 ml-1">/ tek seferlik</span>
+                </div>
+              </div>
+
+              <ul class="mt-6 w-full space-y-3 text-xs sm:text-sm text-zinc-200 border-t border-white/10 pt-6 flex flex-col items-center">
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>FL Studio (FL 20 / 21+) uyumlu hazır zincir</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Stok + ücretsiz plugin uyumlu kurulum</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Ana vokal, back ve send (Reverb/Delay) kanalları</span>
+                </li>
+                <li class="flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check text-purple-400 text-xs shrink-0"></i>
+                  <span>Ödeme sonrası anında dijital teslimat & rehber</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-8 w-full">
+              <button onclick="handleShopierPurchase('preset')"
+                      class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white hover:bg-purple-600/25 hover:border-purple-400 transition">
+                <i class="fa-solid fa-download text-purple-400"></i>
+                <span>Shopier ile Satın Al (350 ₺)</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ÖZEL SİPARİŞ & STEM GÖNDERİM BİLGİLENDİRME KUTUSU (TAM ORTALANMIŞ) -->
+        <div class="mt-12 glass-card rounded-2xl p-7 sm:p-9 border-purple-500/30 flex flex-col items-center text-center">
+          <div class="inline-flex items-center justify-center gap-2 rounded-full bg-purple-500/15 border border-purple-400/30 px-3.5 py-1 text-xs font-semibold text-purple-300">
+            <i class="fa-solid fa-circle-info text-purple-400"></i>
+            <span>Stem Gönderimi & Çoklu Proje (EP / Albüm) İndirimi</span>
+          </div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-3">Kayıtları Nasıl Göndermelisin?</h3>
+          <p class="mt-2.5 mx-auto max-w-2xl text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            Satın alma sonrası vokal kanallarını (efektsiz/dry, 24-bit WAV, 0. saniyeden hizalı) ve beat dosyanı tek bir ZIP klasöründe <strong class="text-white">WeTransfer</strong> veya <strong class="text-white">Google Drive</strong>'a yükleyip sipariş numaranla birlikte Instagram DM üzerinden bize iletebilirsin. EP veya toplu parça çalışmaları için özel fiyat teklifi alabilirsin.
+          </p>
+          <div class="mt-6">
+            <a href="https://www.instagram.com/xc.hasn/" target="_blank" rel="noopener noreferrer" data-ig-link
+               class="inline-flex items-center justify-center gap-2.5 rounded-xl border border-purple-400/50 bg-purple-600/20 px-6 py-3.5 text-sm font-bold text-white hover:bg-purple-600/35 transition">
+              <i class="fa-brands fa-instagram text-lg text-purple-300"></i>
+              <span>Instagram'dan Mesaj At (<span data-ig-handle>@xc.hasn</span>)</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FOOTER & INSTAGRAM İLETİŞİM ALANI (TAM ORTALANMIŞ) -->
+    <footer class="border-t border-white/10 bg-[#020204]/90 backdrop-blur-xl pt-12 pb-14 px-4 sm:px-6 text-center">
+      <div class="mx-auto max-w-4xl flex flex-col items-center">
+        <div class="flex items-center justify-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg overflow-hidden border border-purple-400/40 bg-[#0b0914] shadow shadow-purple-500/30">
+            <img src="logo.jpg" alt="xc audio"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                 class="h-full w-full object-cover" />
+            <span style="display:none;" class="h-full w-full items-center justify-center bg-gradient-to-br from-purple-500 to-indigo-800 text-white font-display font-bold text-base">
+              xc
+            </span>
+          </div>
+          <span class="font-display text-lg font-bold text-white">xc audio</span>
+        </div>
+
+        <p class="mt-3 max-w-md text-xs sm:text-sm text-zinc-400">
+          Profesyonel Mix, Mastering & FL Studio Hazır Vokal Zincirleri — <span class="text-purple-300">xcaudio.site</span>
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="navigateToView('home', null, event)" class="rounded-lg px-3 py-1.5 text-xs text-zinc-400 hover:text-white transition">Ana Sayfa</button>
+          <span class="text-zinc-700">•</span>
+          <a href="#demo" onclick="navigateToView('home', 'demo', event)" class="rounded-lg px-3 py-1.5 text-xs text-zinc-400 hover:text-white transition">Before / After</a>
+          <span class="text-zinc-700">•</span>
+          <a href="#spotify" onclick="navigateToView('home', 'spotify', event)" class="rounded-lg px-3 py-1.5 text-xs text-zinc-400 hover:text-white transition">Spotify</a>
+          <span class="text-zinc-700">•</span>
+          <button onclick="navigateToView('packages', null, event)" class="rounded-lg px-3 py-1.5 text-xs text-zinc-400 hover:text-white transition">Paketler</button>
+        </div>
+
+        <div class="mt-6">
+          <a href="https://www.instagram.com/xc.hasn/" target="_blank" rel="noopener noreferrer" data-ig-link
+             class="inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/35 bg-purple-500/10 px-5 py-2.5 text-xs font-semibold text-white hover:border-purple-400 hover:bg-purple-500/20 transition">
+            <i class="fa-brands fa-instagram text-sm text-purple-400"></i>
+            <span>Bize Instagram'dan Ulaş: <span data-ig-handle>@xc.hasn</span></span>
+          </a>
+        </div>
+
+        <p class="mt-8 text-[11px] text-zinc-500">
+          © 2026 xc audio (xcaudio.site). Tüm hakları saklıdır. Ödemeler Shopier altyapısı ile güvence altındadır.
+        </p>
+      </div>
+    </footer>
+
+  </div><!-- /relative z-10 içerik katmanı sonu -->
+
+  <!-- JAVASCRIPT: İNTERAKTİF YILDIZ CANVAS, SES DEMO MOTORU & MAĞAZA YÖNETİMİ -->
+  <script>
+    // ==========================================
+    // 1. SABİT MÜŞTERİ MAĞAZA, SPOTIFY & SHOPIER YAPILANDIRMASI
+    // ==========================================
+    const storeConfig = Object.freeze({
+      igHandle: '@xc.hasn',
+      igUrl: 'https://www.instagram.com/xc.hasn/',
+      spotifyUrl: 'https://open.spotify.com/intl-tr/artist/4O1FjXXSgs3fEzq6H3l9zT?si=oLZX63K4QnW27Nvl0TeDWg',
+      audio: Object.freeze({
+        dryUrl: 'dry.wav',
+        wetUrl: 'wet.wav'
+      }),
+      links: Object.freeze({
+        mix: 'https://www.shopier.com/xcaudio/53696004',
+        mixmaster: 'https://www.shopier.com/xcaudio/53695982',
+        preset: 'https://www.shopier.com/xcaudio/53695955'
+      })
+    });
+
+    function handleShopierPurchase(packageKey) {
+      const url = storeConfig.links[packageKey];
+      if (url && url.startsWith('http')) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    // ==========================================
+    // 2. GERÇEK WAV / MP3 ÇİFT KANALLI SENKRONİZE SES MOTORU
+    // ==========================================
+    const tracks = [
+      {
+        drySrc: storeConfig.audio.dryUrl,
+        wetSrc: storeConfig.audio.wetUrl
+      }
+    ];
+
+    let currentTrackIdx = 0;
+    let isWet = true;
+    let isPlaying = false;
+    let audioLoadError = false;
+
+    const audioDry = document.getElementById('audio-dry');
+    const audioWet = document.getElementById('audio-wet');
+    const waveformEl = document.getElementById('waveform');
+    const waveformProgress = document.getElementById('waveform-progress');
+    const currentTimeEl = document.getElementById('audio-current-time');
+    const durationEl = document.getElementById('audio-duration');
+    const statusBanner = document.getElementById('audio-status-banner');
+    const statusText = document.getElementById('audio-status-text');
+
+    // Dalga Formu Çubuklarını Oluştur
+    const barHeights = [30, 55, 40, 80, 95, 60, 45, 85, 100, 70, 50, 75, 90, 65, 40, 85, 95, 60, 75, 50, 88, 92, 68, 45, 78, 96, 62, 48, 84, 90, 58, 42, 76, 88, 64, 52, 82, 94, 70, 46, 74, 86, 60, 38, 68, 52, 40, 28];
+    barHeights.forEach((h, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'eq-bar relative z-10 flex-1 rounded-full bg-purple-500';
+      bar.style.height = `${h}%`;
+      bar.style.setProperty('--dur', `${0.45 + (i % 5) * 0.14}s`);
+      bar.style.setProperty('--delay', `${(i % 7) * 0.08}s`);
+      waveformEl.appendChild(bar);
+    });
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || isNaN(seconds) || seconds < 0) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function applyMuteState() {
+      // Her iki kanal arka planda sessizce/sesli olarak birebir aynı saniyede akar; geçişte sıfır gecikme olur
+      audioDry.muted = isWet;
+      audioWet.muted = !isWet;
+      audioDry.volume = isWet ? 0 : 1;
+      audioWet.volume = isWet ? 1 : 0;
+    }
+
+    function showAudioBanner(msg) {
+      statusText.textContent = msg;
+      statusBanner.classList.remove('hidden');
+      statusBanner.classList.add('flex');
+    }
+
+    function hideAudioBanner() {
+      statusBanner.classList.add('hidden');
+      statusBanner.classList.remove('flex');
+    }
+
+    function loadTrackAudio(index, autoPlay = false) {
+      currentTrackIdx = index;
+      const track = tracks[index];
+
+      audioLoadError = false;
+      hideAudioBanner();
+
+      // Mevcut oynatmayı sıfırla
+      audioDry.pause();
+      audioWet.pause();
+      audioDry.src = track.drySrc;
+      audioWet.src = track.wetSrc;
+      audioDry.load();
+      audioWet.load();
+
+      waveformProgress.style.width = '0%';
+      currentTimeEl.textContent = '0:00';
+      durationEl.textContent = '0:00';
+      applyMuteState();
+
+      if (autoPlay) {
+        startSynchronizedPlayback();
+      } else {
+        isPlaying = false;
+        updatePlayerVisuals();
+      }
+    }
+
+    async function startSynchronizedPlayback() {
+      if (audioLoadError) {
+        showAudioBanner('Demo ses dosyaları (dry.wav / wet.wav) şu anda sunucuda bulunamadı.');
+        isPlaying = false;
+        updatePlayerVisuals();
+        return;
+      }
+
+      try {
+        applyMuteState();
+        // İki kanalı aynı zaman damgasına hizala ve birlikte başlat
+        if (Math.abs(audioDry.currentTime - audioWet.currentTime) > 0.05) {
+          audioDry.currentTime = audioWet.currentTime;
+        }
+        await Promise.all([audioDry.play(), audioWet.play()]);
+        isPlaying = true;
+        hideAudioBanner();
+      } catch (err) {
+        isPlaying = false;
+        showAudioBanner('Ses dosyaları başlatılamadı. Lütfen tekrar deneyin.');
+      }
+      updatePlayerVisuals();
+    }
+
+    function pauseSynchronizedPlayback() {
+      audioDry.pause();
+      audioWet.pause();
+      isPlaying = false;
+      updatePlayerVisuals();
+    }
+
+    // Hata Yakalama (Dosya klasörde henüz yoksa arayüzü bozmadan nazik bilgi ver)
+    function handleAudioError() {
+      audioLoadError = true;
+      isPlaying = false;
+      updatePlayerVisuals();
+      showAudioBanner('Demo ses dosyaları hazırlanıyor.');
+    }
+
+    audioDry.addEventListener('error', handleAudioError);
+    audioWet.addEventListener('error', handleAudioError);
+
+    // Metadata yüklendiğinde toplam süreyi göster
+    function updateDurationDisplay() {
+      const dur = audioWet.duration || audioDry.duration;
+      if (isFinite(dur) && dur > 0) {
+        durationEl.textContent = formatTime(dur);
+        audioLoadError = false;
+        hideAudioBanner();
+      }
+    }
+    audioDry.addEventListener('loadedmetadata', updateDurationDisplay);
+    audioWet.addEventListener('loadedmetadata', updateDurationDisplay);
+
+    // Gerçek Zamanlı İlerleme & Sapma (Drift) Düzeltme
+    audioWet.addEventListener('timeupdate', () => {
+      const masterAudio = isWet ? audioWet : audioDry;
+      const slaveAudio = isWet ? audioDry : audioWet;
+
+      // İki kanal arasında 0.08 saniyeden fazla kayma olursa anında senkronize et
+      if (isPlaying && Math.abs(masterAudio.currentTime - slaveAudio.currentTime) > 0.08) {
+        slaveAudio.currentTime = masterAudio.currentTime;
+      }
+
+      const cur = masterAudio.currentTime || 0;
+      const dur = masterAudio.duration || 0;
+      currentTimeEl.textContent = formatTime(cur);
+
+      if (isFinite(dur) && dur > 0) {
+        const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+        waveformProgress.style.width = `${pct}%`;
+      }
+    });
+
+    // Dalga Formu Üzerine Tıklayınca İki Kanalı Birden O Saniyeye Sar (Seek)
+    waveformEl.addEventListener('click', (e) => {
+      const dur = audioWet.duration || audioDry.duration;
+      if (!isFinite(dur) || dur <= 0) return;
+
+      const rect = waveformEl.getBoundingClientRect();
+      const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+      const ratio = clickX / rect.width;
+      const targetTime = ratio * dur;
+
+      audioDry.currentTime = targetTime;
+      audioWet.currentTime = targetTime;
+      currentTimeEl.textContent = formatTime(targetTime);
+      waveformProgress.style.width = `${ratio * 100}%`;
+    });
+
+    function updatePlayerVisuals() {
+      const btnDry = document.getElementById('btn-dry');
+      const btnWet = document.getElementById('btn-wet');
+      const modeBadge = document.getElementById('mode-badge');
+      const bars = document.querySelectorAll('.eq-bar');
+
+      if (isWet) {
+        btnWet.className = 'rounded-lg bg-gradient-to-r from-purple-600 to-violet-500 px-4 py-2 text-xs font-bold text-white text-center shadow transition';
+        btnDry.className = 'rounded-lg px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white text-center transition';
+        modeBadge.textContent = 'WET AKTİF';
+        modeBadge.className = 'rounded-full bg-purple-500/20 border border-purple-400/30 px-3 py-0.5 text-[11px] font-semibold text-purple-300';
+        waveformProgress.className = 'pointer-events-none absolute inset-y-0 left-0 w-0 bg-purple-500/20 border-r border-purple-400/70 transition-[width] duration-75';
+        bars.forEach((b, idx) => {
+          b.classList.remove('bg-zinc-600');
+          b.classList.add(idx % 3 === 0 ? 'bg-white' : 'bg-purple-500');
+        });
+      } else {
+        btnDry.className = 'rounded-lg bg-white/15 px-4 py-2 text-xs font-bold text-white text-center shadow transition';
+        btnWet.className = 'rounded-lg px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white text-center transition';
+        modeBadge.textContent = 'DRY AKTİF';
+        modeBadge.className = 'rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold text-zinc-400';
+        waveformProgress.className = 'pointer-events-none absolute inset-y-0 left-0 w-0 bg-white/10 border-r border-white/40 transition-[width] duration-75';
+        bars.forEach(b => {
+          b.classList.remove('bg-purple-500', 'bg-white');
+          b.classList.add('bg-zinc-600');
+        });
+      }
+
+      const playIcon = document.getElementById('play-icon');
+      if (isPlaying) {
+        waveformEl.classList.add('playing');
+        playIcon.className = 'fa-solid fa-pause text-lg';
+      } else {
+        waveformEl.classList.remove('playing');
+        playIcon.className = 'fa-solid fa-play text-lg ml-0.5';
+      }
+    }
+
+    document.getElementById('play-toggle').addEventListener('click', () => {
+      if (isPlaying) {
+        pauseSynchronizedPlayback();
+      } else {
+        startSynchronizedPlayback();
+      }
+    });
+
+    document.getElementById('btn-dry').addEventListener('click', () => {
+      isWet = false;
+      applyMuteState();
+      updatePlayerVisuals();
+    });
+
+    document.getElementById('btn-wet').addEventListener('click', () => {
+      isWet = true;
+      applyMuteState();
+      updatePlayerVisuals();
+    });
+
+    // İlk açılışta varsayılan parçayı yükle
+    loadTrackAudio(0, false);
+
+    // ==========================================
+    // 3. SAYFA GEÇİŞLERİ (SPA), PAKET FİLTRELEME & YUMUŞAK KAYDIRMA
+    // ==========================================
+    function smoothScrollToTarget(targetEl, duration = 850, offset = 85) {
+      if (!targetEl) return;
+      const startY = window.pageYOffset;
+      const targetY = targetEl.getBoundingClientRect().top + startY - offset;
+      const diff = targetY - startY;
+      let startTime = null;
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function step(currentTime) {
+        if (!startTime) startTime = currentTime;
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        window.scrollTo(0, startY + diff * easeInOutCubic(progress));
+        if (elapsed < duration) {
+          requestAnimationFrame(step);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function navigateToView(viewName, sectionId = null, event = null, pushHash = true) {
+      if (event) event.preventDefault();
+
+      const homeView = document.getElementById('view-home');
+      const packagesView = document.getElementById('view-packages');
+      const navHomeBtn = document.getElementById('nav-btn-home');
+      const navPkgBtn = document.getElementById('nav-btn-packages');
+
+      const activeTabClass = 'nav-tab relative rounded-xl px-3 sm:px-3.5 py-1.5 text-white bg-purple-500/15 border border-purple-400/35 shadow-[0_0_15px_rgba(168,85,247,0.18)] transition';
+      const inactiveTabClass = 'nav-tab relative rounded-xl px-3 sm:px-3.5 py-1.5 text-zinc-300 border border-transparent hover:text-white hover:bg-white/5 transition';
+
+      if (viewName === 'packages') {
+        homeView.classList.remove('view-visible');
+        homeView.classList.add('view-hidden');
+
+        packagesView.classList.remove('view-hidden');
+        packagesView.classList.add('view-entering');
+        requestAnimationFrame(() => {
+          packagesView.classList.remove('view-entering');
+          packagesView.classList.add('view-visible');
+        });
+
+        navHomeBtn.className = inactiveTabClass;
+        navPkgBtn.className = activeTabClass + ' flex items-center justify-center gap-1.5';
+
+        if (pushHash) history.pushState(null, '', '#paketler');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        packagesView.classList.remove('view-visible');
+        packagesView.classList.add('view-hidden');
+
+        homeView.classList.remove('view-hidden');
+        homeView.classList.add('view-entering');
+        requestAnimationFrame(() => {
+          homeView.classList.remove('view-entering');
+          homeView.classList.add('view-visible');
+        });
+
+        navHomeBtn.className = activeTabClass;
+        navPkgBtn.className = inactiveTabClass + ' flex items-center justify-center gap-1.5';
+
+        if (sectionId) {
+          if (pushHash) history.pushState(null, '', `#${sectionId}`);
+          setTimeout(() => {
+            const targetEl = document.getElementById(sectionId);
+            smoothScrollToTarget(targetEl, 900, 85);
+          }, 50);
+        } else {
+          if (pushHash) history.pushState(null, '', '#anasayfa');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
+    function filterPackages(category) {
+      document.querySelectorAll('.pkg-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === category) {
+          btn.className = 'pkg-filter-btn active rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-600/30 transition';
+        } else {
+          btn.className = 'pkg-filter-btn rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-semibold text-zinc-300 hover:text-white hover:border-purple-400/40 transition';
+        }
+      });
+
+      document.querySelectorAll('.package-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Sayfa içi diğer anchor linklere yumuşak kaydırma bağla
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      if (!anchor.hasAttribute('onclick')) {
+        anchor.addEventListener('click', (e) => {
+          const targetId = anchor.getAttribute('href').substring(1);
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            e.preventDefault();
+            smoothScrollToTarget(targetEl, 900, 85);
+          }
+        });
+      }
+    });
+
+    // Tarayıcı Geri / İleri (Hash) Desteği
+    function handleHashRoute() {
+      const hash = window.location.hash;
+      if (hash === '#paketler') {
+        navigateToView('packages', null, null, false);
+      } else if (hash === '#demo' || hash === '#spotify' || hash === '#surec') {
+        navigateToView('home', hash.substring(1), null, false);
+      } else {
+        navigateToView('home', null, null, false);
+      }
+    }
+
+    window.addEventListener('hashchange', handleHashRoute);
+    if (window.location.hash === '#paketler') {
+      handleHashRoute();
+    }
+
+    // ==========================================
+    // 3.5 KISA SÜRELİ İNDİRİM GERİ SAYIM SAYACI (GERÇEK SAAT SENKRONLU)
+    // ==========================================
+    (function initPromoCountdown() {
+      const hEl = document.getElementById('promo-hours');
+      const mEl = document.getElementById('promo-mins');
+      const sEl = document.getElementById('promo-secs');
+      if (!hEl || !mEl || !sEl) return;
+
+      function updateTimer() {
+        const now = new Date();
+        // Günün bitimine (23:59:59) kalan gerçek süreyi hesapla
+        const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        const diffMs = Math.max(0, endOfDay - now);
+        const totalSecs = Math.floor(diffMs / 1000);
+
+        const hrs = Math.floor(totalSecs / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const secs = totalSecs % 60;
+
+        hEl.textContent = hrs < 10 ? `0${hrs}` : hrs;
+        mEl.textContent = mins < 10 ? `0${mins}` : mins;
+        sEl.textContent = secs < 10 ? `0${secs}` : secs;
+      }
+
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    })();
+
+    // ==========================================
+    // 4. İNTERAKTİF YILDIZLI UZAY CANVAS ANİMASYONU
+    // ==========================================
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const mouse = { x: -9999, y: -9999, radius: 140 };
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener('mouseleave', () => {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      });
+
+      const starCount = Math.min(130, Math.floor((width * height) / 11000));
+      const stars = [];
+
+      for (let i = 0; i < starCount; i++) {
+        const isPurple = Math.random() > 0.55;
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25,
+          size: Math.random() * 1.8 + 0.6,
+          color: isPurple ? 'rgba(168, 85, 247, 0.85)' : 'rgba(255, 255, 255, 0.75)',
+          isPurple
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function animateStars() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.x += s.vx;
+          s.y += s.vy;
+
+          if (s.x < 0) s.x = width;
+          if (s.x > width) s.x = 0;
+          if (s.y < 0) s.y = height;
+          if (s.y > height) s.y = 0;
+
+          const dx = s.x - mouse.x;
+          const dy = s.y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < mouse.radius && dist > 0) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            s.x += (dx / dist) * force * 2.2;
+            s.y += (dy / dist) * force * 2.2;
+
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(168, 85, 247, ${force * 0.35})`;
+            ctx.lineWidth = 0.8;
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.fillStyle = s.color;
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animateStars);
+      }
+      animateStars();
+    })();
+  </script>
+</body>
+</html>
